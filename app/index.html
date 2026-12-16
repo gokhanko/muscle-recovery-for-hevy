@@ -1,0 +1,1180 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Kas Toparlanma</title>
+<style>
+:root{
+  --bg:#f2f2f7; --card:#ffffff; --card2:#f2f2f7; --text:#111114; --muted:#8a8a92; --line:#e5e5ea;
+  --base:#e3e3e8; --gap:#ffffff;
+  --ok:#30d158; --mid:#ff9f0a; --bad:#ff375f; --blue:#0a84ff; --idle:#d1d1d6;
+  --chip:#1c1c1e; --chipText:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#000; --card:#1c1c1e; --card2:#2c2c2e; --text:#f5f5f7; --muted:#8e8e93; --line:#38383a;
+    --base:#3a3a3c; --gap:#1c1c1e; --idle:#48484a; --chip:#f5f5f7; --chipText:#000;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 48px}
+header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:8px 0 14px}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:800;letter-spacing:-.5px}
+.sub{color:var(--muted);font-size:14px;margin-top:4px}
+.iconbtn{border:0;background:var(--card);color:var(--blue);width:40px;height:40px;border-radius:20px;font-size:18px;cursor:pointer;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.tabs{display:grid;grid-template-columns:repeat(5,auto);gap:4px;margin-bottom:14px}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .tab{font-size:12.5px;padding:9px 3px;white-space:nowrap}
+@media (min-width:420px){.tabs .tab{font-size:14px;padding:9px 8px}}
+.tab,.chip{border:0;border-radius:999px;padding:9px 18px;font-weight:600;font-size:16px;background:var(--card);color:var(--text);cursor:pointer}
+.tab.on,.chip.on{background:var(--chip);color:var(--chipText)}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+.bodies{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bodies figure{margin:0;text-align:center}
+.bodies svg{width:100%;height:auto;max-height:380px}
+.bodies figcaption{color:var(--muted);font-size:13px}
+.m{cursor:pointer;stroke:var(--gap);stroke-width:1.6;stroke-linejoin:round;transition:opacity .2s, fill .3s}
+.m.dim{opacity:.18}
+.m.sel{stroke:var(--text);stroke-width:2}
+.sil{fill:var(--base)}
+.hint{text-align:center;color:var(--muted);font-size:14px;margin:6px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{background:var(--card2);font-size:15px;padding:8px 14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:22px;padding:16px}
+.stat .l{color:var(--muted);font-size:14px;font-weight:600}
+.stat .v{font-size:28px;font-weight:800;margin-top:4px;letter-spacing:-.5px;white-space:nowrap}
+.stat .d{font-size:13px;font-weight:700;margin-left:5px;letter-spacing:0}
+.stat .s{color:var(--muted);font-size:13px}
+.up{color:var(--ok)} .down{color:var(--bad)}
+.sec{color:var(--muted);font-size:15px;font-weight:600;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
+.mus{cursor:pointer}
+.mus .top{display:flex;gap:10px;align-items:center}
+.thumb{width:48px;height:48px;border-radius:24px;background:var(--card2);flex:none;overflow:hidden}
+.thumb svg{width:100%;height:100%}
+.mus .n{font-weight:700;font-size:16px;line-height:1.15}
+.mus .p{color:var(--muted);font-size:13px}
+.dots{display:flex;gap:4px;margin:8px 0 4px}
+.dots i{width:9px;height:9px;border-radius:5px;background:var(--idle);opacity:.45}
+.dots i.f{opacity:.5}.dots i.last{opacity:1}
+.mus .w{color:var(--muted);font-size:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{border-radius:999px;padding:4px 11px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap;flex:none}
+.b-stag{background:var(--bad)} .b-come{background:var(--blue)} .b-prog{background:var(--ok)} .b-reg{background:var(--mid)} .b-stab{background:var(--muted)}
+.ex{border-top:1px solid var(--line);padding:14px 0 6px}
+.ex h3{margin:0;font-size:17px}
+.ex .meta{color:var(--muted);font-size:13px;margin:4px 0}
+.ex .meta b{color:var(--text)}
+.spark{width:100%;height:84px;display:block;margin:6px 0}
+.note{color:var(--blue);font-size:14px;margin:4px 0}
+.tip{background:var(--card2);border-radius:14px;padding:10px 12px;font-size:14px;margin:8px 0 6px}
+.mhead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.mhead .thumb{width:56px;height:56px;border-radius:28px}
+.muted{color:var(--muted)}
+.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden;margin:6px 0}
+.bar>i{display:block;height:100%;border-radius:4px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;z-index:10}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s;z-index:11;max-width:560px;margin:0 auto}
+.sheet.open{transform:none}
+.scrim.open{display:block}
+.sheet h2{margin:0 0 4px;font-size:22px}
+label.f{display:block;margin:12px 0 4px;font-weight:600;font-size:14px}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--text)}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px}
+.check input{width:auto}
+.btn{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;padding:13px;font:600 16px inherit;background:var(--blue);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--card2);color:var(--text)}
+.conn{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.conn b{font-weight:600}
+.sheet a{color:var(--blue)}
+details.alt{margin-top:12px;font-size:14px}
+details.alt summary{cursor:pointer;color:var(--muted)}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border:0}
+.kv>span:last-child{white-space:nowrap}
+.center{text-align:center;padding:40px 10px}
+.spin{width:28px;height:28px;border:3px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
+@keyframes s{to{transform:rotate(360deg)}}
+.err{color:var(--bad)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-en="Muscle Recovery">Kas Toparlanma</h1>
+      <div class="sub" id="sub">Hevy</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="iconbtn" id="refresh" title="Yenile" aria-label="Yenile" data-en-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+      <button class="iconbtn" id="openSettings" title="Ayarlar" aria-label="Ayarlar" data-en-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab on" data-tab="rec" data-en="Recovery">Toparlanma</button>
+    <button class="tab" data-tab="stag" data-en="Plateaus">Stagnasyon</button>
+    <button class="tab" data-tab="prog" data-en="Program">Program</button>
+    <button class="tab" data-tab="stats" data-en="Stats">İstatistik</button>
+    <button class="tab" data-tab="lvl" data-en="Level">Seviye</button>
+  </div>
+
+  <div id="status" class="card center hidden"></div>
+
+  <section id="recView" class="hidden">
+    <div class="card">
+      <div class="bodies">
+        <figure><svg id="front" viewBox="0 0 200 420"></svg><figcaption data-en="Front">Ön</figcaption></figure>
+        <figure><svg id="back" viewBox="0 0 200 420"></svg><figcaption data-en="Back">Arka</figcaption></figure>
+      </div>
+      <div class="hint" data-en="Tap a muscle">Bir kasa dokun</div>
+      <div class="chips" id="filters">
+        <button class="chip on" data-f="all" data-en="All">Tümü</button>
+        <button class="chip" data-f="ok"><span class="dot" style="background:var(--ok)"></span><span data-en="Ready">Hazır</span></button>
+        <button class="chip" data-f="mid"><span class="dot" style="background:var(--mid)"></span><span data-en="Recovering">Toparlanıyor</span></button>
+        <button class="chip" data-f="bad"><span class="dot" style="background:var(--bad)"></span><span data-en="Fatigued">Yorgun</span></button>
+      </div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card">
+      <div class="sec" data-en="Muscle freshness">Kas tazeliği</div>
+      <div class="grid" id="muscleGrid"></div>
+    </div>
+  </section>
+
+  <section id="stagView" class="hidden"></section>
+  <section id="progView" class="hidden"></section>
+  <section id="statsView" class="hidden"></section>
+  <section id="lvlView" class="hidden"></section>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+"use strict";
+/* ============================== Language ============================== */
+// Varsayılan İngilizce; Türkçe ayarlardan seçilir ve hatırlanır (hr.lang).
+const LANG = (()=>{ try{ const s = localStorage.getItem('hr.lang'); if (s==='tr'||s==='en') return s; }catch{} return 'en'; })();
+const T = (tr, en) => LANG==='tr' ? tr : en;
+const LOC = T('tr-TR', 'en-GB');
+const pctS = n => T('%'+n, n+'%');
+document.documentElement.lang = LANG;
+if (LANG==='en'){
+  document.title = 'Muscle Recovery for Hevy';
+  document.querySelectorAll('[data-en]').forEach(e=>{ e.textContent = e.dataset.en; });
+  document.querySelectorAll('[data-en-label]').forEach(e=>{ e.title = e.dataset.enLabel; e.setAttribute('aria-label', e.dataset.enLabel); });
+}
+/* ============================== Config ============================== */
+const API = 'https://api.hevyapp.com/v1';
+const LS = { key:'hr.apiKey', prof:'hr.profile', wo:'hr.workouts', tpl:'hr.templates', sync:'hr.lastSync', rt:'hr.routines', bw:'hr.bodyweight', oauth:'hr.oauth', ostate:'hr.oauthState' };
+// OAuth: kod↔jeton alışverişi client_secret ister, o yüzden sunucuda (durum tutmayan Edge Function).
+// Jetonlar yalnızca bu tarayıcıda saklanır; API çağrıları doğrudan api.hevyapp.com'a gider.
+const OAUTH_FN = 'https://api.planci.app/functions/v1/hevy-oauth';
+const OAUTH_AUTHORIZE = 'https://hevy.com/oauth/authorize';
+const REDIRECT = location.origin + location.pathname;
+const DAY = 864e5, HOUR = 36e5;
+
+// Hevy muscle group -> Turkish label, size class
+const MUSCLES = {
+  chest:{tr:'Chest',size:'L'}, shoulders:{tr:'Shoulders',size:'M'}, biceps:{tr:'Biceps',size:'S'},
+  triceps:{tr:'Triceps',size:'S'}, forearms:{tr:'Forearms',size:'S'}, abdominals:{tr:'Abs',size:'S'},
+  traps:{tr:'Traps',size:'M'}, upper_back:{tr:'Upper Back',size:'L'}, lats:{tr:'Lats',size:'L'},
+  lower_back:{tr:'Lower Back',size:'L'}, glutes:{tr:'Glutes',size:'L'}, quadriceps:{tr:'Quadriceps',size:'L'},
+  hamstrings:{tr:'Hamstrings',size:'L'}, adductors:{tr:'Adductors',size:'M'}, abductors:{tr:'Abductors',size:'M'},
+  calves:{tr:'Calves',size:'S'}, neck:{tr:'Neck',size:'S'}
+};
+const ORDER = ['chest','shoulders','biceps','triceps','forearms','abdominals','traps','upper_back','lats','lower_back','glutes','quadriceps','hamstrings','adductors','abductors','calves','neck'];
+const SIZE = { L:{base:72,cap:10}, M:{base:56,cap:8}, S:{base:44,cap:6} };
+const FULL_BODY = ['chest','quadriceps','lats','upper_back','shoulders','glutes','hamstrings'];
+const READY = 0.85, OKAY = 0.60;
+
+const defaultProfile = { age:30, sleep:7, protein:1.6, stress:'mid', creatine:false, weeks:52, bw:0, sex:'m' };
+
+/* ============================== Body map ============================== */
+// Left half (x<100) shapes, mirrored to the right side.
+const FRONT = [
+  ['traps','M93,60 C88,66 82,70 76,73 L92,74 Z'],
+  ['shoulders','M60,82 C58,72 68,66 80,68 L85,76 C78,82 73,92 69,101 C62,97 59,90 60,82 Z'],
+  ['chest','M98.5,76 L86,75 C77,82 72,93 73,104 C81,112 92,112 98.5,108 Z'],
+  ['biceps','M59,101 C55,112 54,126 56,138 C60,142 66,140 68,134 C70,122 70,111 68,103 Z'],
+  ['forearms','M54,144 C50,160 46,176 44,190 L53,192 C59,178 64,162 66,146 Z'],
+  ['abdominals','M87,115 h11.5 v16 h-11.5 Z M87,133 h11.5 v16 h-11.5 Z M87,151 h11.5 v16 h-11.5 Z M87,169 h11.5 v14 C98.5,190 98.5,196 98.5,200 C92,196 88,188 87,183 Z'],
+  ['abdominals','M84,113 C77,122 75,150 78,178 L85,190 L85,114 Z'],
+  ['abductors','M72,198 C68,206 68,216 70,226 L76,204 Z'],
+  ['quadriceps','M77,206 C70,232 70,264 75,292 L87,298 C93,272 94,240 91,212 Z'],
+  ['adductors','M93,208 L99,212 L98.5,254 C96,240 94,224 93,208 Z'],
+  ['calves','M77,318 C73,340 75,368 81,388 L87,388 C89,362 89,338 87,318 Z'],
+];
+const BACK = [
+  ['traps','M100,56 C95,64 86,70 76,76 L90,82 L100,116 Z'],
+  ['shoulders','M60,82 C58,72 68,66 78,70 L84,80 C78,86 72,94 69,101 C62,97 59,90 60,82 Z'],
+  ['upper_back','M88,84 L98.5,118 L98.5,124 L84,112 C80,104 80,92 88,84 Z'],
+  ['lats','M81,110 C75,126 77,152 86,170 L98.5,176 L98.5,128 Z'],
+  ['lower_back','M89,172 L98.5,177 L98.5,200 L87,200 Z'],
+  ['triceps','M59,101 C55,112 55,126 57,138 L68,136 C70,122 70,110 68,102 Z'],
+  ['forearms','M54,144 C50,160 46,176 44,190 L53,192 C59,178 64,162 66,146 Z'],
+  ['glutes','M98.5,204 C86,202 74,210 74,226 C74,240 86,248 98.5,244 Z'],
+  ['hamstrings','M75,252 C70,272 72,292 78,308 L96,308 C98,286 98,268 96,250 Z'],
+  ['calves','M77,318 C71,334 73,352 80,366 L94,364 C96,348 94,332 90,318 Z'],
+];
+const SIL = 'M100,62 L88,62 C76,66 62,66 57,80 C53,92 54,110 52,130 C48,150 42,172 40,192 C38,204 40,212 46,214 C52,214 54,206 55,198 C61,176 66,160 70,140 L72,120 C72,150 70,180 70,200 C67,240 66,280 72,312 C70,340 72,370 76,392 C76,404 82,410 90,407 C92,380 94,350 94,320 C96,290 98,260 98.5,232 L100,232 Z';
+
+function bodySVG(shapes, view){
+  const half = (mirror) => {
+    const g = shapes.map(([m,d]) => `<path class="m" data-m="${m}" d="${d}"/>`).join('');
+    return mirror ? `<g transform="translate(200,0) scale(-1,1)">${g}</g>` : g;
+  };
+  const sil = `<path class="sil" d="${SIL}"/><path class="sil" d="${SIL}" transform="translate(200,0) scale(-1,1)"/>`;
+  const head = `<ellipse class="sil" cx="100" cy="32" rx="17" ry="21"/><rect class="sil" x="92" y="48" width="16" height="16" rx="4"/>`;
+  return head + sil + half(false) + half(true) + (view==='back' ? '<line x1="100" y1="58" x2="100" y2="200" stroke="var(--gap)" stroke-width="1.6"/>' : '');
+}
+// thumbnail crop: [center y, size]
+const THUMB = { chest:[92,64], shoulders:[90,72], biceps:[118,72], triceps:[118,72], forearms:[166,76], abdominals:[154,96],
+  traps:[82,72], upper_back:[100,66], lats:[138,86], lower_back:[184,64], glutes:[224,64], quadriceps:[252,100],
+  hamstrings:[280,80], adductors:[232,76], abductors:[214,64], calves:[350,90], neck:[56,60] };
+function thumbSVG(m){
+  const inFront = FRONT.some(s=>s[0]===m), sh = inFront ? FRONT : BACK;
+  const [cy, h] = THUMB[m] || [120, 80];
+  const vb = `${100-h/2} ${cy-h/2} ${h} ${h}`;
+  const all = sh.map(([mm,d])=>`<path d="${d}" fill="${mm===m?'COL':'var(--base)'}" stroke="var(--gap)" stroke-width="1.4"/>`).join('');
+  return `<svg viewBox="${vb}"><path d="${SIL}" fill="var(--idle)" opacity=".5"/><path d="${SIL}" transform="translate(200,0) scale(-1,1)" fill="var(--idle)" opacity=".5"/>${all}<g transform="translate(200,0) scale(-1,1)">${all}</g></svg>`;
+}
+
+/* ============================== Storage ============================== */
+const ls = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch{ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){ console.warn('storage', e); } },
+  del(k){ try{ localStorage.removeItem(k); }catch{} }
+};
+let profile = Object.assign({}, defaultProfile, ls.get(LS.prof, {}));
+
+/* ============================== API ============================== */
+/* ---------- OAuth ---------- */
+const oauthTok = () => ls.get(LS.oauth, null);
+const connected = () => !!oauthTok()?.rt;
+const hasAuth = () => connected() || !!ls.get(LS.key, '');
+
+async function oauthFn(body){
+  const r = await fetch(OAUTH_FN, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify(body) });
+  const d = await r.json().catch(()=>({}));
+  if (!r.ok){ const e = new Error(d.error || ('HTTP ' + r.status)); e.status = r.status; throw e; }
+  return d;
+}
+function saveTokens(d, prev){
+  const t = { at:d.access_token, rt:d.refresh_token, exp:Date.now() + ((+d.expires_in || 3600) - 60)*1000,
+    uid:d.user_id ?? prev?.uid ?? null, name:d.username ?? prev?.name ?? null };
+  ls.set(LS.oauth, t); return t;
+}
+function clearData(){ [LS.wo, LS.sync, LS.tpl, LS.rt, LS.bw].forEach(k=>ls.del(k)); }
+function reauthErr(){ const e = new Error(T('Hevy bağlantısının süresi doldu ya da kaldırıldı. Yeniden bağlan.', 'Your Hevy connection expired or was removed. Please reconnect.')); e.reauth = true; return e; }
+
+async function startOAuth(){
+  const { client_id } = await oauthFn({ action:'config' });
+  const st = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('');
+  ls.set(LS.ostate, { s:st, at:Date.now() });
+  location.href = OAUTH_AUTHORIZE + '?' + new URLSearchParams({ client_id, redirect_uri:REDIRECT, state:st });
+}
+
+// Hevy'den ?code=…&state=… ile dönüşü işler. Dönüş yoksa false.
+async function finishOAuth(){
+  const q = new URLSearchParams(location.search);
+  if (!q.has('code') && !q.has('error')) return false;
+  const saved = ls.get(LS.ostate, null); ls.del(LS.ostate);
+  history.replaceState(null, '', REDIRECT + location.hash);   // kod adres çubuğunda/geçmişte kalmasın
+  const err = q.get('error');
+  if (err) throw new Error(err === 'access_denied' ? T('Hevy bağlantısı iptal edildi.','Hevy connection was cancelled.') : T('Hevy bağlantı hatası: ','Hevy connection error: ') + err);
+  if (!saved || saved.s !== q.get('state') || Date.now() - saved.at > 15*60e3) throw new Error(T('Bağlantı doğrulanamadı. Tekrar dene.','Could not verify the connection. Please try again.'));
+  const d = await oauthFn({ action:'exchange', code:q.get('code') });
+  const prev = oauthTok();
+  if (!prev || prev.uid !== d.user_id) clearData();   // başka hesap → eski önbelleği at
+  saveTokens(d);
+  return true;
+}
+
+// Yenileme jetonu tek kullanımlık: aynı anda iki yerden yenilenirse bağlantı kopar.
+// Bu yüzden sekmeler arası kilit (Web Locks) + kilit içinde güncel jetonu yeniden okuma.
+let refreshing = null;
+function refreshTokens(staleAt){
+  const run = async () => {
+    const cur = oauthTok();
+    if (!cur?.rt) throw reauthErr();
+    if (cur.at !== staleAt && cur.exp > Date.now()) return cur;   // başka sekme zaten yeniledi
+    try { return saveTokens(await oauthFn({ action:'refresh', refresh_token:cur.rt }), cur); }
+    catch(e){ if (e.status === 401 || e.status === 400){ ls.del(LS.oauth); throw reauthErr(); } throw e; }
+  };
+  if (!refreshing) refreshing = (navigator.locks ? navigator.locks.request('hr-oauth-refresh', run) : run()).finally(()=>{ refreshing = null; });
+  return refreshing;
+}
+async function authHeaders(){
+  const t = oauthTok();
+  if (t?.rt){ const cur = t.exp > Date.now() ? t : await refreshTokens(t.at); return { Authorization:'Bearer ' + cur.at }; }
+  return { 'api-key': ls.get(LS.key, '') };
+}
+function disconnect(){
+  ls.del(LS.oauth); ls.del(LS.key); clearData();
+  location.reload();
+}
+
+async function hevy(path){
+  let retried = false;
+  for (let attempt=0; attempt<4; attempt++){
+    const h = await authHeaders();
+    const r = await fetch(API + path, { headers:{ ...h, accept:'application/json' } });
+    if (r.status === 429){ await sleep(1500*(attempt+1)); continue; }
+    if (r.status === 401 && h.Authorization && !retried){ retried = true; attempt--; await refreshTokens(h.Authorization.slice(7)); continue; }
+    if (r.status === 401 || r.status === 403){
+      if (!h.Authorization) throw new Error(T('API anahtarı geçersiz','Invalid API key')+' (HTTP '+r.status+')');
+      if (r.status === 401){ ls.del(LS.oauth); throw reauthErr(); }
+      throw new Error(T('Bu veri için Hevy izni yok','No Hevy permission for this data')+' (HTTP 403)');
+    }
+    if (!r.ok) throw new Error(T('Hevy API hatası','Hevy API error')+': HTTP ' + r.status);
+    return r.json();
+  }
+  throw new Error(T('Hevy API çok fazla istek (429). Biraz sonra tekrar dene.', 'Too many Hevy API requests (429). Please try again in a moment.'));
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+
+function slim(w){
+  return { id:w.id, rid:w.routine_id||null, t:w.title, s:w.start_time, e:w.end_time,
+    x:(w.exercises||[]).map(e=>({ id:e.exercise_template_id, n:e.title,
+      st:(e.sets||[]).map(s=>({ y:s.type, w:s.weight_kg, r:s.reps, d:s.duration_seconds, rpe:s.rpe })) })) };
+}
+
+async function loadTemplates(force){
+  const cached = ls.get(LS.tpl, null);
+  if (!force && cached && Date.now()-cached.at < 7*DAY) return cached.map;
+  const map = {};
+  let page=1, pc=1;
+  do {
+    const d = await hevy(`/exercise_templates?page=${page}&pageSize=100`);
+    pc = d.page_count;
+    for (const t of d.exercise_templates) map[t.id] = { p:t.primary_muscle_group, s:t.secondary_muscle_groups||[], ty:t.type };
+    page++;
+  } while (page <= pc);
+  ls.set(LS.tpl, { at:Date.now(), map });
+  return map;
+}
+
+async function loadWorkouts(progress){
+  const cutoff = Date.now() - profile.weeks*7*DAY;
+  let store = ls.get(LS.wo, null);
+  const lastSync = ls.get(LS.sync, null);
+  if (store && store.v===2 && lastSync && store.weeks >= profile.weeks){
+    // incremental via events
+    const since = new Date(lastSync - 60e3).toISOString();
+    const byId = new Map(store.list.map(w=>[w.id,w]));
+    let page=1, pc=1;
+    do {
+      const d = await hevy(`/workouts/events?page=${page}&pageSize=10&since=${encodeURIComponent(since)}`);
+      pc = d.page_count || 1;
+      for (const ev of d.events||[]){
+        if (ev.type === 'deleted') byId.delete(ev.id);
+        else if (ev.workout) byId.set(ev.workout.id, slim(ev.workout));
+      }
+      page++;
+    } while (page <= pc);
+    store.list = [...byId.values()];
+  } else {
+    const list = [];
+    let page=1, pc=Infinity, done=false;
+    while (!done && page <= pc){
+      const batch = [];
+      for (let i=0;i<4 && page+i<=Math.min(pc, page+3);i++) batch.push(page+i);
+      const res = await Promise.all(batch.map(p=>hevy(`/workouts?page=${p}&pageSize=10`).catch(e=>{ if(p===1) throw e; return {workouts:[]}; })));
+      for (const d of res){
+        if (d.page_count) pc = d.page_count;
+        for (const w of d.workouts||[]){
+          if (new Date(w.start_time).getTime() < cutoff) { done = true; continue; }
+          list.push(slim(w));
+        }
+        if (!(d.workouts||[]).length) done = true;
+      }
+      page += batch.length;
+      progress && progress(list.length);
+    }
+    store = { v:2, weeks:profile.weeks, list };
+  }
+  store.list = store.list.filter(w => new Date(w.s).getTime() >= cutoff)
+                         .sort((a,b)=>new Date(a.s)-new Date(b.s));
+  ls.set(LS.wo, store);
+  ls.set(LS.sync, Date.now());
+  return store.list;
+}
+
+async function loadRoutines(){
+  // routines change rarely; refresh at most every 6 hours (manual refresh button bypasses via force flag)
+  const c = ls.get(LS.rt, null);
+  if (c && Date.now()-c.at < 6*HOUR && !loadRoutines.force) return c;
+  loadRoutines.force = false;
+  const routines = {}, folders = {};
+  let page=1, pc=1;
+  do { const d = await hevy(`/routines?page=${page}&pageSize=10`); pc = d.page_count||1;
+       for (const r of d.routines||[]) routines[r.id] = { t:r.title, f:r.folder_id }; page++; } while (page<=pc);
+  page=1; pc=1;
+  do { const d = await hevy(`/routine_folders?page=${page}&pageSize=10`); pc = d.page_count||1;
+       for (const f of d.routine_folders||[]) folders[f.id] = f.title; page++; } while (page<=pc);
+  const out = { at:Date.now(), routines, folders };
+  ls.set(LS.rt, out);
+  return out;
+}
+
+/* ============================== Model ============================== */
+function profileMult(p){
+  let m = 1 + Math.max(0, p.age-25)*0.008;
+  m *= 1 + Math.max(0, 7.5-p.sleep)*0.07 - Math.max(0, p.sleep-8)*0.03;
+  m *= p.protein < 1.2 ? 1.12 : p.protein < 1.6 ? 1.05 : 1.0;
+  m *= {low:0.97, mid:1, high:1.10}[p.stress] || 1;
+  if (p.creatine) m *= 0.98;
+  return m;
+}
+const workingSet = s => s.y !== 'warmup';
+function rpeFactor(s){ return s.rpe ? (s.rpe>=9.5?1.15:s.rpe>=8.5?1.05:s.rpe<7?0.8:1) : (s.y==='failure'?1.15:1); }
+
+// muscle -> effective sets for a workout
+function workoutLoad(w, tpl){
+  const load = {};
+  const add = (m,v)=>{ if (MUSCLES[m]) load[m]=(load[m]||0)+v; };
+  for (const e of w.x){
+    const t = tpl[e.id]; if (!t) continue;
+    const sets = e.st.filter(workingSet).reduce((a,s)=>a+rpeFactor(s),0);
+    if (!sets) continue;
+    if (t.p === 'full_body') FULL_BODY.forEach(m=>add(m, sets*0.35));
+    else add(t.p, sets);
+    for (const s of t.s) if (s!=='full_body') add(s, sets*0.5);
+  }
+  return load;
+}
+
+function fatigueAt(sessions, m, at, mult){
+  const sz = SIZE[MUSCLES[m].size];
+  let f = 0;
+  for (const {time, sets} of sessions){
+    const t = (at - time)/HOUR; if (t < 0) continue;
+    const L = Math.min(1, sets / sz.cap);
+    const T = sz.base * (0.6 + 0.6*L) * mult;
+    f += L * Math.exp(-3*t/T);
+  }
+  return Math.min(1, f);
+}
+
+function computeRecovery(workouts, tpl){
+  const now = Date.now(), mult = profileMult(profile);
+  const per = {}; ORDER.forEach(m=>per[m]=[]);
+  for (const w of workouts){
+    const time = new Date(w.e || w.s).getTime();
+    const load = workoutLoad(w, tpl);
+    for (const m in load) per[m].push({ time, sets:load[m] });
+  }
+  const out = {};
+  for (const m of ORDER){
+    const ses = per[m];
+    const recent = ses.filter(s=>now-s.time < 14*DAY);
+    const last = ses.length ? ses[ses.length-1].time : null;
+    const rec = 1 - fatigueAt(recent, m, now, mult);
+    let eta = 0;
+    if (rec < READY){ for (let h=1; h<=240; h++){ if (1-fatigueAt(recent, m, now+h*HOUR, mult) >= READY){ eta=h; break; } } }
+    const sets7 = ses.filter(s=>now-s.time < 7*DAY).reduce((a,s)=>a+s.sets,0);
+    // 10-dot history: recovery at the same time on each of the last 10 days (last dot = now)
+    const hist = []; for (let d=9; d>=0; d--) hist.push(1 - fatigueAt(ses.filter(s=>now-d*DAY-s.time<14*DAY), m, now-d*DAY, mult));
+    const idle = !last || now-last > 14*DAY;
+    out[m] = { m, rec, eta, last, sets7, hist, idle, state: idle?'idle': rec>=READY?'ok': rec>=OKAY?'mid':'bad', sessions:ses };
+  }
+  return out;
+}
+
+function e1rm(w, r){ if (!w || !r) return 0; return w * (1 + Math.min(r,12)/30); }
+function computeStagnation(workouts, tpl){
+  const now = Date.now();
+  const ex = {}; // template id -> {name, muscle, pts:[{t, v, w, r}]}
+  for (const w of workouts){
+    const t0 = new Date(w.s).getTime();
+    for (const e of w.x){
+      const t = tpl[e.id]; if (!t) continue;
+      let best = null;
+      for (const s of e.st){
+        if (!workingSet(s)) continue;
+        let v;
+        if (t.ty==='weight_reps' || t.ty==='bodyweight_weighted') v = e1rm(s.w, s.r);
+        else if (t.ty==='reps_only') v = s.r || 0;
+        else continue;
+        if (v>0 && (!best || v>best.v)) best = { v, w:s.w, r:s.r };
+      }
+      if (!best) continue;
+      const k = e.id;
+      ex[k] = ex[k] || { id:k, name:e.n, muscle:t.p, ty:t.ty, pts:[] };
+      // merge multiple occurrences in same workout
+      const prev = ex[k].pts[ex[k].pts.length-1];
+      if (prev && prev.t === t0){ if (best.v>prev.v) Object.assign(prev,best); }
+      else ex[k].pts.push({ t:t0, ...best });
+    }
+  }
+  const items = [];
+  for (const k in ex){
+    const x = ex[k], p = x.pts;
+    if (p.length < 5 || now - p[p.length-1].t > 35*DAY) continue;
+    let bestP = p[0]; for (const q of p) if (q.v > bestP.v) bestP = q;
+    const last = p[p.length-1];
+    // most recent long gap (>=21 days)
+    let gap = null;
+    for (let i=p.length-1;i>0;i--){ const g = p[i].t - p[i-1].t; if (g >= 21*DAY){ gap = { at:p[i-1].t, days:Math.round(g/DAY), idx:i }; break; } }
+    const bestBeforeGap = gap ? Math.max(...p.slice(0,gap.idx).map(q=>q.v)) : null;
+    // after a break, judge progress only within the post-break segment, unless it already beat the old best
+    const seg = gap && Math.max(...p.slice(gap.idx).map(q=>q.v)) < bestBeforeGap ? p.slice(gap.idx) : p;
+    let run = 0, prT = seg[0].t;
+    for (const q of seg){ if (q.v > run*1.005){ run = Math.max(run,q.v); prT = q.t; } }
+    const rebuilding = seg !== p;
+    // performance dip: last session < 88% of previous 3 avg
+    const prev3 = p.slice(-4,-1); const avg3 = prev3.reduce((a,q)=>a+q.v,0)/(prev3.length||1);
+    const dip = prev3.length===3 && last.v < avg3*0.88 && now-last.t < 21*DAY ? { at:last.t, pct:Math.round(last.v/avg3*100) } : null;
+    const weeks = Math.floor((now - prT)/(7*DAY));
+    const recent3 = p.slice(-3).reduce((a,q)=>a+q.v,0)/Math.min(3,p.length);
+    let status;
+    if (rebuilding && (now - prT < 28*DAY || now - gap.at < 84*DAY)) status = 'come';
+    else if (now - prT < 28*DAY) status = 'prog';
+    else if (dip) status = 'come';
+    else if (weeks >= 8) status = 'stag';
+    else if (recent3 < bestP.v*0.9) status = 'reg';
+    else status = 'stab';
+    const sessionsSincePR = p.filter(q=>q.t>prT).length;
+    items.push({ ...x, best:bestP, last, prT, weeks, gap, bestBeforeGap, dip, status, sessionsSincePR, rebuilding });
+  }
+  // per-muscle summary
+  const groups = {};
+  for (const it of items){ (groups[it.muscle] = groups[it.muscle] || []).push(it); }
+  const out = [];
+  for (const m in groups){
+    if (!MUSCLES[m]) continue;
+    const list = groups[m].sort((a,b)=>rank(a.status)-rank(b.status) || b.weeks-a.weeks);
+    // avg working sets per week over last 8 weeks (primary + 0.5 secondary)
+    let sets = 0;
+    for (const w of workouts){ if (now - new Date(w.s).getTime() < 56*DAY){ sets += workoutLoad(w,tpl)[m]||0; } }
+    // 8-week trend: mean value last 4 weeks vs weeks 5-8, averaged across exercises
+    const tr = list.map(it=>{
+      const a = it.pts.filter(q=>now-q.t<28*DAY), b = it.pts.filter(q=>now-q.t>=28*DAY && now-q.t<56*DAY);
+      if (!a.length || !b.length) return null;
+      return (a.reduce((s,q)=>s+q.v,0)/a.length) / (b.reduce((s,q)=>s+q.v,0)/b.length) - 1;
+    }).filter(v=>v!=null);
+    const trend = tr.length ? tr.reduce((a,v)=>a+v,0)/tr.length : null;
+    const nStag = list.filter(i=>i.status==='stag').length;
+    const mstatus = nStag && nStag >= list.length/2 ? 'stag' : list.some(i=>i.status==='prog') ? 'prog' : list[0].status;
+    out.push({ m, list, setsWk: sets/8, trend, status:mstatus, nStag });
+  }
+  return out.sort((a,b)=>rank(a.status)-rank(b.status) || b.nStag-a.nStag);
+}
+function rank(s){ return {stag:0, reg:1, come:2, stab:3, prog:4}[s]; }
+
+/* ============================== Formatting ============================== */
+const COL = { ok:'var(--ok)', mid:'var(--mid)', bad:'var(--bad)', idle:'var(--idle)' };
+const fmtN = (n,d=1)=> n.toLocaleString(LOC,{minimumFractionDigits:d, maximumFractionDigits:d});
+const fmtDate = t => new Date(t).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit'});
+function ago(t){ if(!t) return T('hiç','never'); const d=(Date.now()-t)/DAY; if (d<1){ const h=Math.max(1,Math.round(d*24)); return T(h+' sa önce', h+' h ago'); } const n=Math.round(d); return T(n+' gün önce', n+(n===1?' day ago':' days ago')); }
+function etaTxt(h){ return h>=24 ? Math.round(h/24)+T(' gün',' d') : h+T(' sa',' h'); }
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STATUS = {
+  stag:{tr:T('Stagnasyon','Plateau'), cls:'b-stag'}, come:{tr:T('Geri dönüş','Comeback'), cls:'b-come'}, prog:{tr:T('İlerleme','Progressing'), cls:'b-prog'},
+  reg:{tr:T('Gerileme','Regressing'), cls:'b-reg'}, stab:{tr:T('Stabil','Stable'), cls:'b-stab'}
+};
+const TIPS = {
+  stag:T('Uyaranı değiştir: farklı tekrar aralığı (ör. 6–8 ↔ 10–15), 1–2 set ekle ya da varyasyonu değiştir. Ardından 1 hafta deload çoğu zaman işe yarar.',
+          'Change the stimulus: try a different rep range (e.g. 6–8 ↔ 10–15), add 1–2 sets or switch the variation. A deload week afterwards often helps.'),
+  reg:T('Performans düşüyor: uyku, beslenme ve toplam hacmi kontrol et. Hacmi 1 hafta %30–40 azaltmayı dene.',
+        'Performance is dropping: check sleep, nutrition and total volume. Try cutting volume by 30–40% for a week.'),
+  come:T('Ara sonrası dönüş: önceki seviyeye 2–4 haftada kademeli çık, hemen maksimuma zorlamaktan kaçın.',
+         'Coming back after a break: build back up to your old level over 2–4 weeks instead of maxing out right away.'),
+  prog:T('İlerleme devam ediyor — mevcut programı koru.', 'Still progressing — keep the current program.'),
+  stab:T('Son PR 4–8 hafta önce. Çift ilerleme (önce tekrar, sonra ağırlık) ile zorlamaya devam et.',
+         'Last PR was 4–8 weeks ago. Keep pushing with double progression (reps first, then weight).')
+};
+
+/* ============================== Render ============================== */
+let state = { tab:'rec', filter:'all', metric:'vol', rec:null, stag:null, prog:null, routines:null, workouts:[], tpl:{} };
+
+function renderBodies(){
+  const f = document.getElementById('front'), b = document.getElementById('back');
+  f.innerHTML = bodySVG(FRONT,'front'); b.innerHTML = bodySVG(BACK,'back');
+  for (const el of document.querySelectorAll('.m')){
+    const r = state.rec[el.dataset.m];
+    el.style.fill = COL[r.state];
+    if (state.filter !== 'all' && r.state !== state.filter) el.classList.add('dim');
+    el.onclick = () => openMuscle(el.dataset.m);
+  }
+}
+
+function dotsHTML(hist, st){
+  return '<div class="dots">' + hist.map((v,i)=>{
+    const s = v>=READY?'ok':v>=OKAY?'mid':'bad';
+    const c = st==='idle' ? COL.idle : COL[s];
+    return `<i class="${i===hist.length-1?'last':''}" style="background:${c}"></i>`;
+  }).join('') + '</div>';
+}
+
+function renderRec(){
+  renderBodies();
+  // stats
+  const now = Date.now(), W = state.workouts;
+  const inRange = (a,b)=>W.filter(w=>{ const t=now-new Date(w.s).getTime(); return t>=a*DAY && t<b*DAY; });
+  const agg = ws => { let sets=0, vol=0, dur=0; for (const w of ws){ dur += (new Date(w.e)-new Date(w.s))/HOUR; for (const e of w.x) for (const s of e.st) if (workingSet(s)){ sets++; vol += (s.w||0)*(s.r||0); } } return {sets, vol, dur, n:ws.length}; };
+  const a = agg(inRange(0,7)), b = agg(inRange(7,14));
+  const delta = (x,y)=> y ? Math.round((x/y-1)*100) : null;
+  const dl = d => d==null ? '' : `<span class="d ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}${T(' %','%')}</span>`;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="l">${T('Set · 7 gün','Sets · 7 days')}</div><div class="v">${a.sets}${dl(delta(a.sets,b.sets))}</div><div class="s">${a.n} ${T('antrenman','workouts')} · ${fmtN(a.dur)} ${T('sa','h')}</div></div>
+    <div class="stat"><div class="l">${T('Hacim · 7 gün','Volume · 7 days')}</div><div class="v">${fmtN(a.vol/1000)} t${dl(delta(a.vol,b.vol))}</div><div class="s">${T('önceki haftaya göre','vs. previous week')}</div></div>`;
+  // grid
+  const list = ORDER.map(m=>state.rec[m]).filter(r=>!(r.idle && !r.last))
+    .filter(r=>state.filter==='all' || r.state===state.filter)
+    .sort((x,y)=> (x.idle-y.idle) || (x.rec-y.rec));
+  document.getElementById('muscleGrid').innerHTML = list.length ? list.map(r=>{
+    const pct = Math.round(r.rec*100);
+    const status = r.idle ? T('son 14 günde çalışılmadı','not trained in 14 days') : r.state==='ok' ? T(`%${pct} toparlandı`,`${pct}% recovered`) : T(`%${pct} · ${etaTxt(r.eta)} sonra hazır`,`${pct}% · ready in ${etaTxt(r.eta)}`);
+    return `<div class="mus" data-m="${r.m}">
+      <div class="top"><div class="thumb">${thumbSVG(r.m).replace(/COL/g, COL[r.state])}</div>
+      <div><div class="n">${MUSCLES[r.m].tr}</div><div class="p">${status}</div></div></div>
+      ${dotsHTML(r.hist, r.state)}
+      <div class="w">${r.state==='ok'||r.idle?T('hazır','ready'):T('toparlanıyor','recovering')} · ${ago(r.last)}</div></div>`;
+  }).join('') : '<div class="muted">'+T('Bu filtrede kas yok.','No muscles match this filter.')+'</div>';
+  for (const el of document.querySelectorAll('.mus')) el.onclick = () => openMuscle(el.dataset.m);
+}
+
+function sparkline(it){
+  const W=320, H=84, pad=6, from = Date.now()-26*7*DAY;
+  let pts = it.pts.filter(q=>q.t>=from); if (pts.length<2) pts = it.pts.slice(-8);
+  const t0 = pts[0].t, t1 = Date.now();
+  const vs = pts.map(q=>q.v).concat([it.best.v]); let lo=Math.min(...vs), hi=Math.max(...vs); if (hi-lo<1e-6){ hi+=1; lo-=1; }
+  const X = t => pad + (t-t0)/(t1-t0||1)*(W-2*pad), Y = v => pad + (1-(v-lo)/(hi-lo))*(H-2*pad);
+  const col = it.status==='come'?'var(--blue)': it.status==='prog'?'var(--ok)': it.status==='reg'?'var(--mid)':'var(--bad)';
+  let shades = '';
+  for (let i=1;i<pts.length;i++) if (pts[i].t-pts[i-1].t >= 21*DAY) shades += `<rect x="${X(pts[i-1].t)}" y="0" width="${X(pts[i].t)-X(pts[i-1].t)}" height="${H}" fill="var(--blue)" opacity=".12" rx="4"/>`;
+  const d = pts.map((q,i)=>(i?'L':'M')+X(q.t).toFixed(1)+','+Y(q.v).toFixed(1)).join(' ');
+  const l = pts[pts.length-1];
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${shades}
+    <line x1="0" x2="${W}" y1="${Y(it.best.v)}" y2="${Y(it.best.v)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${X(l.t)}" cy="${Y(l.v)}" r="4" fill="${col}"/></svg>`;
+}
+
+function valTxt(it, q){ return it.ty==='reps_only' ? `${q.r} ${T('tekrar','reps')}` : `${fmtN(q.w||0)} kg × ${q.r}`; }
+
+function renderStag(){
+  const el = document.getElementById('stagView');
+  const S = state.stag;
+  if (!S.length){ el.innerHTML = '<div class="card center muted">'+T('Yeterli veri yok (en az 5 seans ve son 5 hafta içinde yapılmış egzersizler gerekir).','Not enough data yet (needs exercises logged in at least 5 sessions, including one in the last 5 weeks).')+'</div>'; return; }
+  const cnt = {}; S.forEach(g=>g.list.forEach(i=>cnt[i.status]=(cnt[i.status]||0)+1));
+  el.innerHTML = `<div class="card"><div class="sec" style="margin:0 0 8px">${T('Özet · aktif egzersizler','Summary · active exercises')}</div>
+      <div class="chips" style="justify-content:flex-start">${['stag','reg','come','stab','prog'].filter(s=>cnt[s]).map(s=>`<span class="badge ${STATUS[s].cls}">${cnt[s]} ${STATUS[s].tr}</span>`).join('')}</div>
+      <div class="muted" style="font-size:13px;margin-top:8px">${T('Stagnasyon = 8+ haftadır e1RM rekoru yok. Son 5 haftada yapılmış, en az 5 seanslık egzersizler.','Plateau = no e1RM record for 8+ weeks. Covers exercises done in the last 5 weeks with at least 5 sessions.')}</div></div>` +
+  S.map(g=>{
+    const tr = g.trend==null ? '' : `${T(' · 8 hf trend ',' · 8-wk trend ')}<b class="${g.trend>=0?'up':'down'}">${g.trend>=0?'+':''}${fmtN(g.trend*100)}${T(' %','%')}</b>`;
+    return `<div class="card">
+      <div class="mhead"><div class="thumb">${thumbSVG(g.m).replace(/COL/g, g.status==='stag'?'var(--bad)':g.status==='prog'?'var(--ok)':g.status==='come'?'var(--blue)':'var(--mid)')}</div>
+      <div style="flex:1"><div class="row"><h2 style="margin:0;font-size:22px">${MUSCLES[g.m].tr}</h2><span class="badge ${STATUS[g.status].cls}">${STATUS[g.status].tr}</span></div>
+      <div class="muted" style="font-size:14px">Ø ${fmtN(g.setsWk)} ${T('set/hafta','sets/week')}${tr}</div></div></div>
+      ${g.list.map(it=>{
+        let note = '';
+        if (it.rebuilding) note = T(`↻ Ara (${it.gap.days} gün) ${fmtDate(it.gap.at)} – şimdi eski seviyenin <b>%${Math.round(it.last.v/it.bestBeforeGap*100)}</b>'inde`, `↻ Break (${it.gap.days} days) ${fmtDate(it.gap.at)} – now at <b>${Math.round(it.last.v/it.bestBeforeGap*100)}%</b> of previous level`);
+        else if (it.status==='come' && it.dip) note = T(`↻ Performans düşüşü (hasta/yorgun?) ${fmtDate(it.dip.at)} – önceki ortalamanın %${it.dip.pct}'i`, `↻ Performance dip (sick/tired?) ${fmtDate(it.dip.at)} – ${it.dip.pct}% of previous average`);
+        else if (it.status==='come' && it.gap) note = T(`↻ Ara (${it.gap.days} gün) ${fmtDate(it.gap.at)} – şimdi eski seviyenin <b>%${Math.round(it.last.v/it.bestBeforeGap*100)}</b>'inde`, `↻ Break (${it.gap.days} days) ${fmtDate(it.gap.at)} – now at <b>${Math.round(it.last.v/it.bestBeforeGap*100)}%</b> of previous level`);
+        else if (it.gap && it.gap.at > it.prT) note = T(`↻ Ara (${it.gap.days} gün) ${fmtDate(it.gap.at)}`, `↻ Break (${it.gap.days} days) ${fmtDate(it.gap.at)}`);
+        const prTxt = (it.status==='prog' || (it.rebuilding && it.weeks<4)) ? `<b>${it.rebuilding?T('Aradan sonra en iyi','Best since break'):'PR'} ${ago(it.prT)}</b>` : `<b>${T(it.weeks+' haftadır ilerleme yok','No progress for '+it.weeks+' weeks')}</b> <span class="muted">(${it.sessionsSincePR} ${T('seans','sessions')})</span>`;
+        return `<div class="ex"><div class="row"><h3>${esc(it.name)}</h3><span class="badge ${STATUS[it.status].cls}">${STATUS[it.status].tr}</span></div>
+          <div class="meta">${T('En iyi','Best')} ${valTxt(it,it.best)}${it.ty!=='reps_only'?` (e1RM ${fmtN(it.best.v)})`:''} · ${T('son','last')} ${valTxt(it,it.last)} · ${prTxt}</div>
+          ${sparkline(it)}
+          ${note?`<div class="note">${note}</div>`:''}
+          ${it.status!=='prog'?`<div class="tip">💡 ${TIPS[it.status]}</div>`:''}</div>`;
+      }).join('')}
+    </div>`;
+  }).join('');
+}
+
+const VIEWS = { rec:'recView', stag:'stagView', prog:'progView', stats:'statsView', lvl:'lvlView' };
+function render(){
+  for (const k in VIEWS) document.getElementById(VIEWS[k]).classList.toggle('hidden', state.tab!==k);
+  ({ rec:renderRec, stag:renderStag, prog:renderProg, stats:renderStats, lvl:renderLvl })[state.tab]();
+}
+
+
+/* ============================== Program (training weeks) ============================== */
+const dayNum = t => { const m = /day\s*(\d+)|gün\s*(\d+)|(\d+)\.\s*gün/i.exec(t); return m ? +(m[1]||m[2]||m[3]) : 99; };
+function splitTitle(t){ const i = t.indexOf(' - '); return i>0 ? [t.slice(0,i), t.slice(i+3)] : [t, '']; }
+function computeProgram(workouts, R){
+  if (!R) return null;
+  const last = [...workouts].reverse().find(w=>w.rid && R.routines[w.rid]);
+  if (!last) return null;
+  const folder = R.routines[last.rid].f;
+  const fw = workouts.filter(w=>w.rid && R.routines[w.rid] && R.routines[w.rid].f===folder);
+  const ids = new Set(Object.keys(R.routines).filter(id=>R.routines[id].f===folder));
+  const days = [...ids].map(id=>({ id, t:R.routines[id].t }))
+    .sort((a,b)=>dayNum(a.t)-dayNum(b.t) || a.t.localeCompare(b.t,'tr',{numeric:true}));
+  const order = Object.fromEntries(days.map((d,i)=>[d.id,i]));
+  const cycles = []; let cur = null;
+  for (const w of fw){
+    const i = order[w.rid];
+    if (!cur || cur.done[w.rid] || (i===0 && Object.keys(cur.done).length)){ cur = { done:{}, start:new Date(w.s).getTime() }; cycles.push(cur); }
+    cur.done[w.rid] = w; cur.end = new Date(w.s).getTime();
+  }
+  for (const c of cycles){ c.n = Object.keys(c.done).length; c.complete = c.n >= days.length; }
+  const now = Date.now(), start = new Date(fw[0].s).getTime();
+  const fname = R.folders[folder] || 'Program';
+  const mo = /(\d+)\s*(?:ay|months?\b)/i.exec(fname), wk = /(\d+)\s*(?:hafta|weeks?\b|wks?\b)/i.exec(fname);
+  const totalWeeks = mo ? Math.round(+mo[1]*52/12) : wk ? +wk[1] : null;
+  const curC = cycles[cycles.length-1];
+  const nextIdx = curC.complete ? 0 : days.findIndex(d=>!curC.done[d.id]);
+  const doneCycles = cycles.filter(c=>c.complete);
+  const avgLen = doneCycles.length ? doneCycles.reduce((a,c)=>a+(c.end-c.start)/DAY+1,0)/doneCycles.length : null;
+  const closedAll = cycles.slice(0, curC.complete ? cycles.length : cycles.length-1);
+  const rate = closedAll.length ? closedAll.filter(c=>c.complete).length/closedAll.length : null;
+  return { folder, fname, days, cycles, cur:curC, nextIdx, start, totalWeeks,
+    elapsedWeeks: Math.max(1, Math.ceil((now-start)/(7*DAY))), avgLen, rate, doneCount:doneCycles.length,
+    lastAt: new Date(fw[fw.length-1].s).getTime(), sessions: fw.length };
+}
+
+function cycleSquares(P, c){
+  return '<span style="display:inline-flex;gap:3px;vertical-align:middle">' + P.days.map(d=>`<i style="width:12px;height:12px;border-radius:3px;background:${c.done[d.id]?'var(--ok)':'var(--card2)'};border:1px solid ${c.done[d.id]?'var(--ok)':'var(--line)'}"></i>`).join('') + '</span>';
+}
+
+function renderProg(){
+  const el = document.getElementById('progView'), P = state.prog;
+  if (!P){ el.innerHTML = '<div class="card center muted">'+T('Hevy rutinlerinle yapılmış antrenman bulunamadı. Program takibi, bir rutin klasöründeki rutinlerle (ör. Day 1–4) başlatılan antrenmanlardan hesaplanır.','No workouts started from your Hevy routines yet. Program tracking uses workouts started from the routines in one routine folder (e.g. Day 1–4).')+'</div>'; return; }
+  const weekNo = P.cycles.length;
+  const pct = P.totalWeeks ? Math.min(100, Math.round(P.elapsedWeeks/P.totalWeeks*100)) : null;
+  const endEst = P.totalWeeks ? new Date(P.start + P.totalWeeks*7*DAY) : null;
+  const fmtD = t => new Date(t).toLocaleDateString(LOC,{day:'2-digit',month:'2-digit',year:'numeric'});
+  const c = P.cur;
+  const dayRows = P.days.map((d,i)=>{
+    const w = c.complete ? c.done[d.id] : c.done[d.id];
+    const [a,b] = splitTitle(d.t);
+    const isNext = !c.complete && i===P.nextIdx;
+    return `<div class="kv" style="align-items:center">
+      <span style="display:flex;gap:10px;align-items:center;min-width:0">
+        <span style="width:24px;height:24px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;${w?'background:var(--ok);color:#fff':isNext?'border:2px solid var(--blue);color:var(--blue)':'border:2px solid var(--line);color:var(--muted)'}">${w?'✓':i+1}</span>
+        <span style="min-width:0"><b>${esc(a)}</b>${b?`<br><span class="muted" style="font-size:13px">${esc(b)}</span>`:''}</span></span>
+      <span class="${w?'':'muted'}" style="font-size:14px">${w?fmtDate(w.s)+' · '+new Date(w.s).toLocaleDateString(LOC,{weekday:'short'}):isNext?'<b style="color:var(--blue)">'+T('Sıradaki','Next')+'</b>':'—'}</span></div>`;
+  }).join('');
+  const hist = [...P.cycles].map((cy,i)=>({cy,i})).reverse().map(({cy,i})=>{
+    const len = Math.round((cy.end-cy.start)/DAY)+1;
+    const isCur = cy===P.cur && !cy.complete;
+    return `<div class="kv"><span><b>${T('Hafta','Week')} ${i+1}</b> <span class="muted" style="font-size:13px">${fmtDate(cy.start)}${cy.end>cy.start?' – '+fmtDate(cy.end):''}</span></span>
+      <span style="display:flex;gap:10px;align-items:center">${cycleSquares(P,cy)}<span style="font-size:13px;min-width:62px;text-align:right" class="${cy.complete?'up':isCur?'muted':'down'}">${cy.complete?'✓ '+len+T(' gün',' days'):isCur?T('devam ediyor','in progress'):cy.n+'/'+P.days.length}</span></span></div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="card">
+      <div class="row"><div><div class="sec" style="margin:0">${esc(P.fname)}</div>
+        <div style="font-size:28px;font-weight:800;letter-spacing:-.5px">${T('Hafta','Week')} ${weekNo}${P.totalWeeks?` <span class="muted" style="font-size:18px;font-weight:600">/ ${P.totalWeeks}</span>`:''}</div></div>
+        <span class="badge ${c.complete?'b-prog':'b-come'}">${c.complete?T('Hafta tamam','Week done'):`${c.n}/${P.days.length} ${T('gün','days')}`}</span></div>
+      ${pct!=null?`<div class="bar" style="height:10px;margin-top:10px"><i style="width:${pct}%;background:var(--blue)"></i></div>
+      <div class="row muted" style="font-size:13px"><span>${T('Başlangıç','Started')} ${fmtD(P.start)}</span><span>${pctS(pct)} · ${T('bitiş','ends')} ~${fmtD(endEst)}</span></div>`:
+      `<div class="muted" style="font-size:13px;margin-top:6px">${T('Başlangıç','Started')} ${fmtD(P.start)} · ${P.elapsedWeeks} ${T('takvim haftası','calendar weeks')}</div>`}
+    </div>
+    <div class="card">
+      <div class="sec">${c.complete?T('Bu hafta tamamlandı — sıradaki: ','Week complete — next: ')+esc(splitTitle(P.days[0].t)[0]):T('Bu antrenman haftası','This training week')}</div>
+      ${dayRows}
+      <div class="muted" style="font-size:13px;margin-top:8px">${T('Son antrenman','Last workout')} ${ago(P.lastAt)}</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="l">${T('Tamamlanan hafta','Weeks completed')}</div><div class="v">${P.doneCount}</div><div class="s">${P.sessions} ${T('antrenman','workouts')}</div></div>
+      <div class="stat"><div class="l">${T('Tamamlama oranı','Completion rate')}</div><div class="v">${P.rate==null?'—':pctS(Math.round(P.rate*100))}</div><div class="s">${P.avgLen?T('Ø '+fmtN(P.avgLen)+' günde 1 hafta','Ø 1 week per '+fmtN(P.avgLen)+' days'):'&nbsp;'}</div></div>
+    </div>
+    <div class="card"><div class="sec">${T('Antrenman haftaları','Training weeks')}</div>${hist}
+      <div class="muted" style="font-size:12px;margin-top:8px">${T(`Bir "hafta" = ${P.days.length} günlük döngünün (${P.days.map(d=>esc(splitTitle(d.t)[0])).join(', ')}) bir turu. Day 1 ile ya da tekrar eden bir günle yeni hafta başlar.`, `A "week" = one round of the ${P.days.length}-day cycle (${P.days.map(d=>esc(splitTitle(d.t)[0])).join(', ')}). A new week starts with Day 1 or with a repeated day.`)}</div></div>`;
+}
+
+/* ============================== Stats ============================== */
+function weekStart(t){ const d = new Date(t); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d.getTime(); }
+function weeklyAgg(workouts, n){
+  const ws0 = weekStart(Date.now()), weeks = [];
+  for (let i=n-1;i>=0;i--){ const st = new Date(ws0); st.setDate(st.getDate()-7*i); weeks.push({ st:st.getTime(), vol:0, sets:0, n:0, dur:0 }); }
+  const idx = new Map(weeks.map((w,i)=>[w.st,i]));
+  for (const w of workouts){
+    const i = idx.get(weekStart(new Date(w.s).getTime())); if (i==null) continue;
+    const W = weeks[i]; W.n++; W.dur += (new Date(w.e)-new Date(w.s))/HOUR;
+    for (const e of w.x) for (const s of e.st) if (workingSet(s)){ W.sets++; W.vol += (s.w||0)*(s.r||0); }
+  }
+  return weeks;
+}
+const METRICS = {
+  vol:{tr:T('Hacim','Volume'), unit:'t', f:w=>w.vol/1000, fmt:v=>fmtN(v)},
+  sets:{tr:T('Set','Sets'), unit:'', f:w=>w.sets, fmt:v=>Math.round(v)},
+  n:{tr:T('Antrenman','Workouts'), unit:'', f:w=>w.n, fmt:v=>Math.round(v)},
+  dur:{tr:T('Süre','Duration'), unit:T('sa','h'), f:w=>w.dur, fmt:v=>fmtN(v)}
+};
+function barChart(weeks, M){
+  const W=340, H=170, padL=4, padB=22, padT=18, n=weeks.length, gap=6;
+  const vals = weeks.map(M.f), max = Math.max(1e-6, ...vals)*1.1;
+  const prev = vals.slice(0,-1).filter(v=>v>0), avg = prev.length ? prev.reduce((a,v)=>a+v,0)/prev.length : 0;
+  const bw = (W-padL*2-gap*(n-1))/n, Y = v => padT + (1-v/max)*(H-padT-padB);
+  let out = '';
+  weeks.forEach((w,i)=>{
+    const x = padL + i*(bw+gap), v = vals[i], last = i===n-1;
+    out += `<rect x="${x}" y="${Y(v)}" width="${bw}" height="${Math.max(0,H-padB-Y(v))}" rx="3" fill="var(--blue)" opacity="${last?1:.45}"/>`;
+    if (last || i===n-2 || v===Math.max(...vals)) out += `<text x="${x+bw/2}" y="${Y(v)-4}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--text)">${M.fmt(v)}</text>`;
+    if (i%2===(n-1)%2) out += `<text x="${x+bw/2}" y="${H-7}" text-anchor="middle" font-size="9" fill="var(--muted)">${fmtDate(w.st)}</text>`;
+  });
+  if (avg) out += `<line x1="0" x2="${W}" y1="${Y(avg)}" y2="${Y(avg)}" stroke="var(--muted)" stroke-dasharray="4 4" stroke-width="1"/>`;
+  return { svg:`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${out}</svg>`, avg };
+}
+function renderStats(){
+  const el = document.getElementById('statsView');
+  const weeks = weeklyAgg(state.workouts, 12), M = METRICS[state.metric];
+  const cur = weeks[weeks.length-1], prv = weeks[weeks.length-2];
+  const delta = (x,y)=> y ? Math.round((x/y-1)*100) : null;
+  const dl = d => d==null ? '' : `<span class="d ${d>=0?'up':'down'}">${d>=0?'▲':'▼'} ${Math.abs(d)}${T(' %','%')}</span>`;
+  const tile = (k)=>{ const m = METRICS[k], a = m.f(cur), b = m.f(prv);
+    return `<div class="stat"><div class="l">${m.tr}</div><div class="v">${m.fmt(a)}${m.unit?' '+m.unit:''}${dl(delta(a,b))}</div><div class="s">${T('bu hafta · önceki','this week · prev.')} ${m.fmt(b)}${m.unit?' '+m.unit:''}</div></div>`; };
+  const ch = barChart(weeks, M);
+  // per-muscle weekly sets: last 7 days vs 8-week average
+  const now = Date.now(), last7 = {}, last56 = {};
+  for (const w of state.workouts){ const age = now-new Date(w.s).getTime(); if (age >= 56*DAY) continue;
+    const L = workoutLoad(w, state.tpl); for (const m in L){ last56[m]=(last56[m]||0)+L[m]; if (age<7*DAY) last7[m]=(last7[m]||0)+L[m]; } }
+  const first = Math.min(...state.workouts.map(w=>new Date(w.s).getTime()).filter(t=>now-t<56*DAY), now);
+  const span = Math.max(1, Math.min(8, Math.ceil((now-first)/(7*DAY))));
+  const rows = ORDER.filter(m=>last56[m]).map(m=>({ m, a:last7[m]||0, avg:last56[m]/span })).sort((x,y)=>y.a-x.a);
+  const mx = Math.max(22, ...rows.map(r=>Math.max(r.a,r.avg)));
+  const musc = rows.map(r=>{ const c = r.a>=10 && r.a<=20 ? 'var(--ok)' : r.a>20 ? 'var(--mid)' : 'var(--blue)';
+    return `<div style="display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;padding:5px 0">
+      <span style="font-size:14px;font-weight:600">${MUSCLES[r.m].tr}</span>
+      <span style="position:relative;height:12px;background:var(--card2);border-radius:6px;overflow:hidden">
+        <i style="position:absolute;left:${10/mx*100}%;width:${10/mx*100}%;top:0;bottom:0;background:var(--ok);opacity:.15"></i>
+        <i style="position:absolute;left:0;top:0;bottom:0;width:${r.a/mx*100}%;background:${c};border-radius:6px"></i>
+        <i style="position:absolute;left:calc(${r.avg/mx*100}% - 1px);top:-2px;bottom:-2px;width:2px;background:var(--text);opacity:.6"></i></span>
+      <span style="font-size:13px;text-align:right"><b>${fmtN(r.a,0)}</b> <span class="muted">/ ${fmtN(r.avg,0)}</span></span></div>`; }).join('');
+  // totals
+  const yr = state.workouts.filter(w=>now-new Date(w.s).getTime()<30*DAY);
+  const tv = yr.reduce((a,w)=>a+w.x.reduce((b,e)=>b+e.st.filter(workingSet).reduce((c,s)=>c+(s.w||0)*(s.r||0),0),0),0);
+  const td = yr.reduce((a,w)=>a+(new Date(w.e)-new Date(w.s))/HOUR,0);
+  el.innerHTML = `
+    <div class="stats">${tile('vol')}${tile('sets')}${tile('n')}${tile('dur')}</div>
+    <div class="card">
+      <div class="row" style="margin-bottom:8px"><div class="sec" style="margin:0">${T('Haftalık '+M.tr.toLowerCase()+' · 12 hafta','Weekly '+M.tr.toLowerCase()+' · 12 weeks')}</div>
+        <span class="muted" style="font-size:13px">Ø ${M.fmt(ch.avg)}${M.unit?' '+M.unit:''}</span></div>
+      ${ch.svg}
+      <div class="chips" id="metricChips" style="margin-top:10px">${Object.entries(METRICS).map(([k,m])=>`<button class="chip ${k===state.metric?'on':''}" data-k="${k}">${m.tr}</button>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:8px;text-align:center">${T('Takvim haftası (Pzt–Paz) · kesikli çizgi = önceki haftaların ortalaması','Calendar week (Mon–Sun) · dashed line = average of previous weeks')}</div>
+    </div>
+    <div class="card"><div class="sec">${T(`Kas başına haftalık set · son 7 gün / ${span} hf ort.`,`Weekly sets per muscle · last 7 days / ${span}-wk avg.`)}</div>${musc || '<div class="muted">'+T('Veri yok','No data')+'</div>'}
+      <div class="muted" style="font-size:12px;margin-top:8px">${T(`Yeşil bant = 10–20 set (hipertrofi için yaygın önerilen aralık). Çizgi = ${span} haftalık ortalama. Yardımcı kas setleri yarım sayılır.`,`Green band = 10–20 sets (a commonly recommended range for hypertrophy). Line = ${span}-week average. Sets for secondary muscles count as half.`)}</div></div>
+    <div class="card"><div class="sec">${T('Son 30 gün','Last 30 days')}</div>
+      <div class="kv"><span>${T('Antrenman','Workouts')}</span><b>${yr.length}</b></div>
+      <div class="kv"><span>${T('Toplam hacim','Total volume')}</span><b>${fmtN(tv/1000)} t</b></div>
+      <div class="kv"><span>${T('Toplam süre','Total time')}</span><b>${fmtN(td)} ${T('sa','h')}</b></div>
+      <div class="kv"><span>${T('Ortalama süre','Average duration')}</span><b>${yr.length?Math.round(td/yr.length*60)+T(' dk',' min'):'—'}</b></div>
+      <div class="kv"><span>${T('Haftada antrenman','Workouts per week')}</span><b>${fmtN(yr.length/30*7)}</b></div></div>`;
+  el.querySelectorAll('#metricChips .chip').forEach(b=>b.onclick=()=>{ state.metric=b.dataset.k; renderStats(); });
+}
+
+/* ============================== Seviye (güç standartları) ============================== */
+// Tahmini 1 tekrar maksimumun (e1RM) vücut ağırlığına oranı, erkek. Kaynak: StrengthLevel / ExRx tarzı
+// yaygın tablolardan yuvarlanmış yaklaşık değerler. Makinelerde yığın ve kaldıraç farkı büyüktür → kaba rehber.
+// hand: dambılda tek el ağırlığı; bwAdd: ek ağırlıklı vücut ağırlığı hareketi (toplam = vücut + ek); low: alt vücut.
+const LEVELS = [
+  { tr:T('Başlangıç','Beginner'), c:'#8e8e93' }, { tr:T('Acemi','Novice'), c:'#64d2ff' }, { tr:T('Orta','Intermediate'), c:'#30d158' },
+  { tr:T('İleri','Advanced'), c:'#ff9f0a' }, { tr:T('Elit','Elite'), c:'#ff375f' }
+];
+const STD = {
+  'bench press (barbell)':            { r:[0.55,0.80,1.15,1.50,1.90] },
+  'incline bench press (dumbbell)':   { r:[0.15,0.25,0.37,0.50,0.65], hand:1 },
+  'chest press (machine)':            { r:[0.50,0.80,1.15,1.55,2.00], mach:1 },
+  'chest dip (weighted)':             { r:[1.00,1.20,1.45,1.75,2.05], bwAdd:1 },
+  'cable fly crossovers':             { r:[0.15,0.30,0.50,0.75,1.00], mach:1 },
+  'lat pulldown (cable)':             { r:[0.50,0.75,1.00,1.30,1.65], mach:1 },
+  'pull up (weighted)':               { r:[1.00,1.15,1.35,1.60,1.85], bwAdd:1 },
+  'seated cable row - bar grip':      { r:[0.50,0.75,1.05,1.40,1.80], mach:1 },
+  'seated row (machine)':             { r:[0.50,0.75,1.05,1.40,1.80], mach:1 },
+  'face pull':                        { r:[0.25,0.40,0.60,0.85,1.10], mach:1 },
+  'seated shoulder press (machine)':  { r:[0.40,0.65,0.95,1.30,1.70], mach:1 },
+  'seated lateral raise (dumbbell)':  { r:[0.05,0.10,0.17,0.25,0.35], hand:1 },
+  'lateral raise (cable)':            { r:[0.05,0.10,0.17,0.25,0.35], mach:1 },
+  'rear delt reverse fly (machine)':  { r:[0.20,0.40,0.65,0.95,1.30], mach:1 },
+  'triceps pushdown':                 { r:[0.25,0.45,0.70,1.00,1.35], mach:1 },
+  'overhead triceps extension (cable)':{ r:[0.20,0.35,0.55,0.80,1.05], mach:1 },
+  'bicep curl (cable)':               { r:[0.20,0.35,0.55,0.80,1.05], mach:1 },
+  'incline curl (dumbbell)':          { r:[0.08,0.15,0.23,0.32,0.42], hand:1 },
+  'seated incline curl (dumbbell)':   { r:[0.08,0.15,0.23,0.32,0.42], hand:1 },
+  'hammer curl (dumbbell)':           { r:[0.10,0.17,0.26,0.36,0.47], hand:1 },
+  'leg press horizontal (machine)':   { r:[1.00,1.60,2.40,3.30,4.30], mach:1, low:1 },
+  'lying leg curl (machine)':         { r:[0.30,0.50,0.75,1.05,1.40], mach:1, low:1 },
+  'leg extension (machine)':          { r:[0.40,0.70,1.05,1.45,1.90], mach:1, low:1 },
+  'hip abduction (machine)':          { r:[0.40,0.70,1.05,1.45,1.90], mach:1, low:1 },
+  'standing calf raise (dumbbell)':   { r:[0.30,0.55,0.85,1.20,1.60], low:1 },
+  'squat (barbell)':                  { r:[0.75,1.15,1.55,2.05,2.60], low:1 },
+  'deadlift (barbell)':               { r:[1.00,1.40,1.85,2.45,3.05], low:1 },
+  'overhead press (barbell)':         { r:[0.35,0.55,0.75,1.00,1.30] },
+  'bent over row (barbell)':          { r:[0.45,0.70,0.95,1.30,1.65] },
+};
+const stdFor = n => STD[String(n).toLowerCase().trim()];
+
+async function loadBodyweight(){
+  const d = await hevy('/body_measurements?page=1&pageSize=10');
+  const ms = (d.body_measurements||[]).filter(m=>m.weight_kg).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if (!ms.length) return ls.get(LS.bw, null);
+  const v = { w:ms[0].weight_kg, date:ms[0].date };
+  ls.set(LS.bw, v); return v;
+}
+
+function computeLevels(workouts, bw, sex){
+  const now = Date.now(), ex = {};
+  for (const w of workouts){
+    const t0 = new Date(w.s).getTime(); if (now - t0 > 180*DAY) continue;
+    for (const e of w.x){
+      const S = stdFor(e.n); if (!S) continue;
+      let best = null;
+      for (const s of e.st){
+        if (!workingSet(s) || !s.r) continue;
+        const load = (s.w||0) + (S.bwAdd ? bw : 0);
+        const v = e1rm(load, s.r);
+        if (v>0 && (!best || v>best.v)) best = { v, w:s.w||0, r:s.r };
+      }
+      if (!best) continue;
+      const x = ex[e.n] = ex[e.n] || { n:e.n, S, pts:[] };
+      x.pts.push({ t:t0, ...best });
+    }
+  }
+  const items = [];
+  for (const k in ex){
+    const x = ex[k]; x.pts.sort((a,b)=>a.t-b.t);
+    const last = x.pts[x.pts.length-1];
+    if (now - last.t > 60*DAY) continue;
+    const sexF = sex==='f' ? (x.S.low ? 0.70 : 0.60) : 1;
+    const thr = x.S.r.map(r => r*bw*sexF);
+    // güncel seviye: son 3 antrenmanın en iyisi (tek kötü gün düşürmesin)
+    const cur = Math.max(...x.pts.slice(-3).map(p=>p.v));
+    let lvl = -1; thr.forEach((T,i)=>{ if (cur >= T - 1e-6) lvl = i; });
+    const nxt = lvl < thr.length-1 ? lvl+1 : null;
+    const reps = last.r;
+    const toW = v => Math.max(0, v/(1+Math.min(reps,12)/30) - (x.S.bwAdd ? bw : 0));
+    // son 8 haftanın eğimi (kg e1RM / hafta)
+    const rec = x.pts.filter(p => now - p.t < 56*DAY);
+    let slope = null;
+    if (rec.length >= 3){
+      const mx = rec.reduce((a,p)=>a+p.t,0)/rec.length, my = rec.reduce((a,p)=>a+p.v,0)/rec.length;
+      const num = rec.reduce((a,p)=>a+(p.t-mx)*(p.v-my),0), den = rec.reduce((a,p)=>a+(p.t-mx)**2,0);
+      if (den > 0) slope = num/den*7*DAY;
+    }
+    const need = nxt!=null ? thr[nxt] - cur : 0;
+    const eta = nxt!=null && slope && slope > 0.05 ? need/slope : null;
+    items.push({ ...x, thr, cur, lvl, nxt, reps, last, toW, slope, need, eta, ratio:cur/bw,
+      score: lvl + (nxt!=null ? Math.max(0, Math.min(1, (cur - (lvl>=0?thr[lvl]:0)) / (thr[nxt] - (lvl>=0?thr[lvl]:0)))) : 1) });
+  }
+  return items.sort((a,b)=>b.score-a.score);
+}
+
+function lvlBand(it){
+  const W = 340, H = 46, max = it.thr[4]*1.12, X = v => Math.min(W, v/max*W);
+  let out = '', prev = 0;
+  it.thr.forEach((T,i)=>{
+    const x0 = X(prev), x1 = i<4 ? X(it.thr[i+1]) : W;
+    out += `<rect x="${X(T)}" y="14" width="${Math.max(0,x1-X(T))}" height="12" fill="${LEVELS[i].c}" opacity="${i===it.lvl?1:.35}"/>`;
+    out += `<text x="${X(T)+2}" y="40" font-size="8.5" fill="var(--muted)">${LEVELS[i].tr}</text>`;
+    prev = T; void x0;
+  });
+  out = `<rect x="0" y="14" width="${X(it.thr[0])}" height="12" fill="var(--card2)"/>` + out;
+  const cx = X(it.cur);
+  out += `<line x1="${cx}" x2="${cx}" y1="8" y2="30" stroke="var(--text)" stroke-width="2.5"/>`;
+  out += `<text x="${Math.min(W-30, Math.max(0, cx-14))}" y="8" font-size="9" font-weight="700" fill="var(--text)">${T('Şimdi','Now')}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin:6px 0 2px">${out}</svg>`;
+}
+
+function lvlTrend(it){
+  const p = it.pts; if (p.length < 2) return '';
+  const W = 340, H = 110, padT = 10, padB = 18;
+  const lo = Math.min(...p.map(q=>q.v), it.lvl>=0 ? it.thr[it.lvl] : it.thr[0]*0.8) * 0.95;
+  const hi = Math.max(...p.map(q=>q.v), it.nxt!=null ? it.thr[it.nxt] : it.cur) * 1.03;
+  const t0 = p[0].t, t1 = Math.max(p[p.length-1].t, t0+DAY);
+  const X = t => 4 + (t-t0)/(t1-t0)*(W-8), Y = v => padT + (1-(v-lo)/(hi-lo))*(H-padT-padB);
+  let out = '';
+  [it.lvl, it.nxt].forEach(i=>{ if (i==null || i<0) return; const y = Y(it.thr[i]);
+    out += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${LEVELS[i].c}" stroke-dasharray="4 4" stroke-width="1.2"/>`;
+    out += `<text x="${W-2}" y="${y-3}" text-anchor="end" font-size="9" font-weight="700" fill="${LEVELS[i].c}">${LEVELS[i].tr} · ${fmtN(it.thr[i],0)}</text>`; });
+  out += `<polyline points="${p.map(q=>X(q.t)+','+Y(q.v)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>`;
+  out += p.map((q,i)=>`<circle cx="${X(q.t)}" cy="${Y(q.v)}" r="${i===p.length-1?3.5:2}" fill="var(--blue)"/>`).join('');
+  out += `<text x="2" y="${H-4}" font-size="9" fill="var(--muted)">${fmtDate(t0)}</text><text x="${W-2}" y="${H-4}" text-anchor="end" font-size="9" fill="var(--muted)">${fmtDate(t1)}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${out}</svg>`;
+}
+
+function renderLvl(){
+  const el = document.getElementById('lvlView');
+  const bw = profile.bw || (state.bw && state.bw.w) || 0;
+  if (!bw){ el.innerHTML = `<div class="card center">${T('Seviye hesabı için vücut ağırlığı gerekli.','Your body weight is needed to compute levels.')}<button class="btn" onclick="openSettings()">${T('Ayarlardan gir','Enter it in settings')}</button></div>`; return; }
+  const items = computeLevels(state.workouts, bw, profile.sex||'m');
+  if (!items.length){ el.innerHTML = `<div class="card center muted">${T('Son 60 günde standardı olan hareket yok.','No exercises with a strength standard in the last 60 days.')}</div>`; return; }
+  const cnt = LEVELS.map((_,i)=>items.filter(x=>x.lvl===i).length), below = items.filter(x=>x.lvl<0).length;
+  const avg = items.reduce((a,x)=>a+x.score,0)/items.length, ai = Math.max(0, Math.min(4, Math.floor(avg)));
+  const src = profile.bw ? T('ayarlardan','from settings') : `Hevy · ${state.bw.date}`;
+  const tiles = LEVELS.map((L,i)=>`<div style="text-align:center"><div style="font-size:22px;font-weight:800;color:${L.c}">${cnt[i]}</div><div class="muted" style="font-size:11.5px">${L.tr}</div></div>`).join('');
+  const cards = items.map(it=>{
+    const L = it.lvl>=0 ? LEVELS[it.lvl] : { tr:T('Başlangıç altı','Below beginner'), c:'var(--muted)' };
+    const unit = it.S.hand ? T(' kg (tek el)',' kg (per hand)') : it.S.bwAdd ? T(' kg ek',' kg added') : ' kg';
+    const curW = it.last.w, reps = it.reps;
+    let nextTxt;
+    if (it.nxt==null) nextTxt = `<div class="note">${T('En üst seviyedesin.','You are at the top level.')}</div>`;
+    else {
+      const tw = it.toW(it.thr[it.nxt]), d = tw - curW;
+      const eta = it.eta!=null ? (it.eta < 1.5 ? T(' · bu tempoyla ~1 hafta',' · ~1 week at this pace') : it.eta > 104 ? T(' · bu tempoyla 2 yıldan uzun',' · over 2 years at this pace') : T(` · bu tempoyla ~${Math.round(it.eta)} hafta`,` · ~${Math.round(it.eta)} weeks at this pace`)) : (it.slope!=null && it.slope<=0.05 ? T(' · son 8 haftada artış yok',' · no gain in the last 8 weeks') : '');
+      nextTxt = `<div class="tip"><b style="color:${LEVELS[it.nxt].c}">${LEVELS[it.nxt].tr}</b>${T(' için 1RM',': 1RM')} <b>${fmtN(it.thr[it.nxt],0)} kg</b>${it.S.bwAdd?T(' (vücut dahil)',' (incl. body weight)'):''} → ${T(`senin ${reps} tekrarında`,`at your ${reps} reps`)} <b>${fmtN(tw,1)}${unit}</b> <span class="${d>0?'up':''}">(+${fmtN(Math.max(0,d),1)} kg)</span>${eta}</div>`;
+    }
+    const ladder = it.thr.map((T,i)=>`<span style="white-space:nowrap;${i===it.lvl?'font-weight:800;color:'+LEVELS[i].c:''}">${LEVELS[i].tr} ${fmtN(it.toW(T),1)}</span>`).join(' · ');
+    return `<div class="ex">
+      <div class="row"><h3>${esc(it.n)}</h3><span class="badge" style="background:${L.c}">${L.tr}</span></div>
+      <div class="meta">${T('Son','Last')}: <b>${it.S.bwAdd?'+':''}${fmtN(curW,1)} kg × ${reps}</b> · e1RM <b>${fmtN(it.cur,1)} kg</b> · <b>${fmtN(it.ratio,2)}×</b> ${T('vücut','body weight')}${it.S.mach?` · <span title="${T('Makine yığınları salondan salona değişir','Machine stacks vary from gym to gym')}">${T('makine','machine')} ⚠︎</span>`:''}</div>
+      ${lvlBand(it)}
+      ${nextTxt}
+      ${lvlTrend(it)}
+      <div class="muted" style="font-size:12px;margin:4px 0 8px">${T(reps+' tekrarda seviye ağırlıkları','Level weights at '+reps+' reps')}: ${ladder}${it.S.hand?T(' (tek el)',' (per hand)'):''}</div>
+    </div>`; }).join('');
+  el.innerHTML = `
+    <div class="card">
+      <div class="row"><div class="sec" style="margin:0">${T('Genel seviye','Overall level')}</div><span class="badge" style="background:${LEVELS[ai].c}">${LEVELS[ai].tr}</span></div>
+      <div class="bar" style="height:10px;margin:12px 0"><i style="width:${Math.min(100,avg/5*100)}%;background:${LEVELS[ai].c}"></i></div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px">${tiles}</div>
+      <div class="muted" style="font-size:12.5px;margin-top:10px">${T('Vücut ağırlığı','Body weight')} <b>${fmtN(bw)} kg</b> (${src}) · ${T((profile.sex==='f'?'kadın':'erkek')+' standartları',(profile.sex==='f'?'female':'male')+' standards')} · ${items.length} ${T('hareket','exercises')}${below?` · ${below} ${T('hareket başlangıç altında','below beginner')}`:''}</div>
+    </div>
+    <div class="card">
+      <div class="sec">${T('Hareket bazında · sonraki seviye için gereken','Per exercise · what the next level takes')}</div>
+      ${cards}
+      <div class="muted" style="font-size:12px;margin-top:10px">${T('Seviyeler, tahmini 1 tekrar maksimumunun (Epley: ağırlık × (1 + tekrar/30)) vücut ağırlığına oranından hesaplanır; yaygın güç standartlarından yuvarlanmış <b>yaklaşık</b> değerlerdir. "Sonraki seviye" ağırlığı, son antrenmandaki tekrar sayına çevrilmiştir. Makine hareketlerinde yığın ve kaldıraç salondan salona değiştiği için seviyeyi kaba rehber say; asıl ölçü kendi ilerlemen. Tempo, son 8 haftadaki e1RM eğiminden tahmin edilir.',
+  'Levels come from your estimated one-rep max (Epley: weight × (1 + reps/30)) relative to body weight, using <b>approximate</b> values rounded from common strength standards. The "next level" weight is converted to the rep count of your last session. Machine stacks and leverage differ from gym to gym, so treat machine levels as a rough guide; your own progress is what counts. Pace is estimated from the e1RM slope over the last 8 weeks.')}</div>
+    </div>`;
+}
+
+/* ============================== Sheets ============================== */
+const sheet = document.getElementById('sheet'), scrim = document.getElementById('scrim');
+function openSheet(html){ sheet.innerHTML = html; sheet.classList.add('open'); scrim.classList.add('open'); }
+function closeSheet(){ sheet.classList.remove('open'); scrim.classList.remove('open'); }
+scrim.onclick = closeSheet;
+
+function openMuscle(m){
+  const r = state.rec[m], now = Date.now();
+  const exs = {};
+  for (const w of state.workouts){ if (now-new Date(w.s).getTime() > 14*DAY) continue;
+    for (const e of w.x){ const t = state.tpl[e.id]; if (!t) continue;
+      const role = t.p===m ? 1 : t.s.includes(m) ? 0.5 : 0; if (!role) continue;
+      const n = e.st.filter(workingSet).length; exs[e.n] = exs[e.n] || {n:0, last:0, role}; exs[e.n].n += n; exs[e.n].last = Math.max(exs[e.n].last, new Date(w.s).getTime()); } }
+  const rows = Object.entries(exs).sort((a,b)=>b[1].last-a[1].last).map(([n,v])=>`<div class="kv"><span>${esc(n)}${v.role<1?' <span class="muted">'+T('(ikincil)','(secondary)')+'</span>':''}</span><span class="muted">${v.n} ${T('set','sets')} · ${ago(v.last)}</span></div>`).join('');
+  const pct = Math.round(r.rec*100);
+  openSheet(`<div class="row"><h2>${MUSCLES[m].tr}</h2><button class="iconbtn" onclick="closeSheet()">✕</button></div>
+    <div class="muted">${r.idle?T('Son 14 günde çalışılmadı','Not trained in the last 14 days'):r.state==='ok'?T('Hazır','Ready'):T('Hazır olma: '+etaTxt(r.eta)+' sonra','Ready in '+etaTxt(r.eta))}</div>
+    <div class="bar"><i style="width:${pct}%;background:${COL[r.state]}"></i></div>
+    <div class="kv"><span>${T('Toparlanma','Recovery')}</span><b>${pctS(pct)}</b></div>
+    <div class="kv"><span>${T('Son antrenman','Last workout')}</span><span>${r.last?new Date(r.last).toLocaleString(LOC,{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'—'}</span></div>
+    <div class="kv"><span>${T('Efektif set · 7 gün','Effective sets · 7 days')}</span><span>${fmtN(r.sets7)}</span></div>
+    <div class="sec" style="margin-top:16px">${T('Son 14 gün egzersizler','Exercises · last 14 days')}</div>
+    ${rows || '<div class="muted">'+T('Yok','None')+'</div>'}`);
+}
+
+function openSettings(first){
+  const p = profile, key = ls.get(LS.key,''), tok = oauthTok();
+  const conn = tok?.rt
+    ? `<div class="conn"><span class="dot" style="background:var(--ok)"></span><span>${T("Hevy'ye bağlı",'Connected to Hevy')}${tok.name?` · <b>@${esc(tok.name)}</b>`:''}</span></div>
+       <button class="btn ghost" id="sDisc">${T('Bağlantıyı kes','Disconnect')}</button>
+       <div class="muted" style="font-size:13px;margin-top:8px">${T("Bağlantıyı kesmek bu tarayıcıdaki jetonları ve önbelleği siler. Erişimi Hevy'den de kaldırmak için: Hevy → Profil → Ayarlar → Apps and AI plugins.",'Disconnecting deletes the tokens and cached data in this browser. To revoke access in Hevy too: Hevy → Profile → Settings → Apps and AI plugins.')}</div>`
+    : `${first?'<div class="muted">'+T('Hevy antrenmanlarına göre hangi kasın dinlendiğini, nerede takıldığını ve programına uyumunu gösterir.','Shows which muscles are recovered, where you have plateaued and how well you stick to your program, based on your Hevy workouts.')+'</div>':''}
+       <button class="btn" id="sConnect">${T('Hevy ile bağlan','Connect with Hevy')}</button>
+       <div class="muted" style="font-size:13px;margin-top:8px">${T('Hevy girişine yönlendirilirsin. Uygulama yalnızca antrenman, rutin ve egzersiz verilerini <b>okur</b>; Hevy hesabına hiçbir şey yazmaz. Veriler yalnızca bu tarayıcıda saklanır.','You will be sent to Hevy to sign in. The app only <b>reads</b> your workouts, routines and exercises; it never writes to your Hevy account. Data is stored only in this browser.')} <a href="privacy/">${T('Gizlilik','Privacy notice')}</a></div>
+       <details class="alt" ${key?'open':''}><summary>${T('Ya da kişisel API anahtarı (Hevy Pro)','Or use a personal API key (Hevy Pro)')}</summary>
+         <label class="f">${T('Hevy API anahtarı','Hevy API key')}</label><input id="sKey" type="password" autocomplete="off" value="${esc(key)}" placeholder="xxxxxxxx-xxxx-…">
+       </details>`;
+  openSheet(`<div class="row"><h2>${first?T('Hoş geldin','Welcome'):T('Ayarlar','Settings')}</h2>${first?'':'<button class="iconbtn" onclick="closeSheet()">✕</button>'}</div>
+    ${conn}
+    <label class="f">${T('Dil','Language')}</label><select id="sLang"><option value="en">English</option><option value="tr">Türkçe</option></select>
+    <label class="f">${T('Vücut ağırlığı (kg)','Body weight (kg)')} <span class="muted" style="font-weight:400">${T("— boşsa Hevy'deki son ölçüm",'— for strength levels')}</span></label><input id="sBw" type="number" step="0.1" min="30" max="250" value="${p.bw||''}" placeholder="${state.bw?fmtN(state.bw.w):''}">
+    <label class="f">${T('Cinsiyet (güç standartları için)','Sex (for strength standards)')}</label><select id="sSex"><option value="m">${T('Erkek','Male')}</option><option value="f">${T('Kadın','Female')}</option></select>
+    <label class="f">${T('Yaş','Age')}</label><input id="sAge" type="number" min="14" max="90" value="${p.age}">
+    <label class="f">${T('Ortalama uyku (saat)','Average sleep (hours)')}</label><input id="sSleep" type="number" step="0.5" min="3" max="12" value="${p.sleep}">
+    <label class="f">${T('Protein (g / kg vücut ağırlığı)','Protein (g per kg body weight)')}</label><input id="sProt" type="number" step="0.1" min="0.5" max="3.5" value="${p.protein}">
+    <label class="f">${T('Stres seviyesi','Stress level')}</label><select id="sStress"><option value="low">${T('Düşük','Low')}</option><option value="mid">${T('Orta','Medium')}</option><option value="high">${T('Yüksek','High')}</option></select>
+    <label class="check"><input id="sCre" type="checkbox" ${p.creatine?'checked':''}> ${T('Kreatin kullanıyorum','I take creatine')}</label>
+    <label class="f">${T('Geçmiş (stagnasyon analizi için)','History (for plateau analysis)')}</label><select id="sWeeks"><option value="26">${T('6 ay','6 months')}</option><option value="52">${T('1 yıl','1 year')}</option><option value="104">${T('2 yıl','2 years')}</option></select>
+    <div class="muted" style="font-size:13px;margin-top:10px">${T('Toparlanma çarpanı','Recovery multiplier')}: <b id="multv">×${fmtN(profileMult(p),2)}</b> (${T('1,00 = ortalama; büyük = daha yavaş toparlanma','1.00 = average; higher = slower recovery')})</div>
+    <button class="btn" id="sSave">${T('Kaydet ve yükle','Save and load')}</button>
+    ${first?'':'<button class="btn ghost" id="sClear">'+T('Önbelleği temizle','Clear cache')+'</button>'}
+    <div class="muted" style="text-align:center;font-size:13px;margin-top:14px"><a href="privacy/">${T('Gizlilik bildirimi','Privacy notice')}</a> · ${T('Hevy ile bağlantılı değildir','Not affiliated with Hevy')}</div>`);
+  document.getElementById('sStress').value = p.stress;
+  document.getElementById('sWeeks').value = p.weeks;
+  document.getElementById('sSex').value = p.sex || 'm';
+  const lg = document.getElementById('sLang'); lg.value = LANG;
+  lg.onchange = () => { try{ localStorage.setItem('hr.lang', lg.value); }catch{} location.reload(); };
+  document.getElementById('sSave').onclick = () => {
+    const kEl = document.getElementById('sKey'), k = kEl ? kEl.value.trim() : key;
+    if (!connected() && !k){ alert(T('Önce Hevy ile bağlan ya da bir API anahtarı gir.','Connect with Hevy or enter an API key first.')); return; }
+    const np = { age:+sAge.value||30, sleep:+sSleep.value||7, protein:+sProt.value||1.6, stress:sStress.value, creatine:sCre.checked, weeks:+sWeeks.value, bw:+sBw.value||0, sex:sSex.value };
+    const keyChanged = !connected() && k !== key, weeksUp = np.weeks > profile.weeks;
+    if (!connected()) ls.set(LS.key, k);
+    profile = np; ls.set(LS.prof, np);
+    if (keyChanged || weeksUp){ ls.del(LS.wo); ls.del(LS.sync); }
+    if (keyChanged){ ls.del(LS.tpl); ls.del(LS.rt); }
+    closeSheet(); load();
+  };
+  const c = document.getElementById('sClear'); if (c) c.onclick = () => { ls.del(LS.wo); ls.del(LS.sync); ls.del(LS.tpl); ls.del(LS.rt); closeSheet(); load(); };
+  const cn = document.getElementById('sConnect');
+  if (cn) cn.onclick = async () => {
+    // Profil alanlarını kaybetmemek için önce kaydet
+    profile = Object.assign({}, profile, { age:+sAge.value||30, sleep:+sSleep.value||7, protein:+sProt.value||1.6, stress:sStress.value, creatine:sCre.checked, weeks:+sWeeks.value, bw:+sBw.value||0, sex:sSex.value });
+    ls.set(LS.prof, profile);
+    cn.disabled = true; cn.textContent = T("Hevy'ye yönlendiriliyor…",'Redirecting to Hevy…');
+    try { await startOAuth(); }
+    catch(e){ console.error(e); cn.disabled = false; cn.textContent = T('Hevy ile bağlan','Connect with Hevy');
+      alert(e.message === 'not_configured' ? T('Hevy bağlantısı henüz sunucuda yapılandırılmadı.','Hevy sign-in is not configured on the server yet.') : T('Hevy bağlantısı başlatılamadı: ','Could not start Hevy sign-in: ') + e.message); }
+  };
+  const dc = document.getElementById('sDisc');
+  if (dc) dc.onclick = () => { if (confirm(T('Hevy bağlantısı kesilsin ve bu tarayıcıdaki veriler silinsin mi?','Disconnect from Hevy and delete the data stored in this browser?'))) disconnect(); };
+}
+
+/* ============================== Boot ============================== */
+const statusEl = document.getElementById('status');
+function showStatus(html){ statusEl.innerHTML = html; statusEl.classList.remove('hidden'); }
+let loading = false;
+async function load(){
+  if (loading) return;
+  if (!hasAuth()){ openSettings(true); return; }
+  loading = true;
+  const hadData = !!state.rec;
+  if (!hadData){ Object.values(VIEWS).forEach(id=>document.getElementById(id).classList.add('hidden')); showStatus('<div class="spin"></div>'+T('Hevy verileri yükleniyor…','Loading your Hevy data…')); }
+  document.getElementById('refresh').style.opacity = .4;
+  try {
+    const tpl = await loadTemplates();
+    state.routines = await loadRoutines().catch(e=>{ console.warn(e); return state.routines || null; });
+    const wo = await loadWorkouts(n => !hadData && showStatus(`<div class="spin"></div>${T(n+' antrenman yüklendi…',n+' workouts loaded…')}`));
+    // custom/unknown templates referenced in workouts but missing from cache -> refetch once
+    if (wo.some(w=>w.x.some(e=>!tpl[e.id]))){ Object.assign(tpl, await loadTemplates(true)); }
+    state.bw = connected() ? ls.get(LS.bw, null) : await loadBodyweight().catch(e=>{ console.warn(e); return ls.get(LS.bw, null); });
+    state.tpl = tpl; state.workouts = wo;
+    state.rec = computeRecovery(wo, tpl);
+    state.stag = computeStagnation(wo, tpl);
+    state.prog = computeProgram(wo, state.routines);
+    statusEl.classList.add('hidden');
+    document.getElementById('sub').textContent = `Hevy · ${new Date().toLocaleString(LOC,{weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${wo.length} ${T('antrenman','workouts')}`;
+    render();
+  } catch(e){
+    console.error(e);
+    showStatus(`<div class="err">${esc(e.message)}</div><button class="btn ghost" onclick="openSettings(${e.reauth?'true':'false'})">${e.reauth?T('Yeniden bağlan','Reconnect'):T('Ayarları aç','Open settings')}</button>`);
+  } finally { loading = false; document.getElementById('refresh').style.opacity = 1; }
+}
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b)); state.tab=b.dataset.tab; if(state.rec) render(); });
+document.querySelectorAll('#filters .chip').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#filters .chip').forEach(x=>x.classList.toggle('on',x===b)); state.filter=b.dataset.f; renderRec(); });
+document.getElementById('refresh').onclick = () => { loadRoutines.force = true; load(); };
+document.getElementById('openSettings').onclick = () => openSettings(false);
+(async () => {
+  try {
+    if (await finishOAuth()){ ls.del(LS.key); }   // OAuth bağlandıysa eski kişisel anahtarı bırak
+  } catch(e){
+    console.error(e);
+    showStatus(`<div class="err">${esc(e.message)}</div><button class="btn ghost" onclick="openSettings(true)">${T('Tekrar dene','Try again')}</button>`);
+    return;
+  }
+  load();
+})();
+</script>
+</body>
+</html>
